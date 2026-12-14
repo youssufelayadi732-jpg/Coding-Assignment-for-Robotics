@@ -1,0 +1,43 @@
+package frc.robot.subsystems.Intake;
+
+import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.NeutralOut;
+import com.ctre.phoenix6.controls.PositionVoltage;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.GravityTypeValue;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+public class DeploySubsystem extends SubsystemBase {
+private final TalonFX deployMotor = new TalonFX(1);
+
+    private final PositionVoltage positionRequest = new PositionVoltage(0);
+    private final NeutralOut neutralRequest = new NeutralOut();
+
+    public DeploySubsystem() {
+        TalonFXConfiguration deployConfig = new TalonFXConfiguration();
+        deployConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+    deployConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        deployConfig.CurrentLimits.SupplyCurrentLimit = 40.0;
+        deployConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+
+        Slot0Configs slot0Configs = deployConfig.Slot0;
+        slot0Configs.kP = 1.0;
+      slot0Configs.kG = 0.2;
+        slot0Configs.GravityType = GravityTypeValue.Arm_Cosine;
+
+        deployMotor.clearStickyFaults();
+        deployMotor.getConfigurator().apply(deployConfig);
+    }
+
+    public void setPosition(double position) {
+        deployMotor.setControl(positionRequest.withPosition(position));
+    }
+
+  public void stop() {
+      deployMotor.setControl(neutralRequest);
+      deployMotor.stopMotor();
+  }
+}
